@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LumaHome | Smart Lighting Control</title>
+  <meta name="description" content="Smart Home Lighting Control System powered by SWI-Prolog logic engine." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">LumaHome</span>
+          <span class="brand-sub">Prolog Smart Lighting</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <p class="nav-label">Dashboard</p>
+        <a class="nav-link active" href="#overview" data-section="overview">
+          <i class="fa-solid fa-grid-2"></i><span>Overview</span>
+        </a>
+        <a class="nav-link" href="#rooms" data-section="rooms">
+          <i class="fa-solid fa-house-signal"></i><span>Room Control</span>
+        </a>
+        <a class="nav-link" href="#automation" data-section="automation">
+          <i class="fa-solid fa-wand-magic-sparkles"></i><span>Automation</span>
+        </a>
+        <a class="nav-link" href="#energy" data-section="energy">
+          <i class="fa-solid fa-bolt"></i><span>Energy Saving</span>
+        </a>
+        <a class="nav-link" href="#planning" data-section="planning">
+          <i class="fa-solid fa-route"></i><span>Smart Planning</span>
+        </a>
+        <a class="nav-link" href="#activity" data-section="activity">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>Activity Log</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-top">
+          <span class="chip chip-live"><span class="dot"></span>Prolog Engine</span>
+        </div>
+        <p class="sidebar-card-title">Logic-powered control</p>
+        <p class="sidebar-card-text">Decisions are computed by SWI-Prolog rules, not hardcoded in JavaScript.</p>
+        <div class="engine-meta">
+          <div class="engine-meta-row">
+            <span>Backend</span>
+            <strong>SWI-Prolog HTTP</strong>
+          </div>
+          <div class="engine-meta-row">
+            <span>API</span>
+            <strong id="apiStatusText">Connecting...</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-wrap">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <p class="eyebrow">Smart Home Dashboard</p>
+            <h1 class="page-title">Lighting Control Center</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="mode-pill" id="modePill" title="Current time mode">
+            <i class="fa-solid fa-sun" id="modePillIcon"></i>
+            <span id="modePillText">Day Mode</span>
+          </div>
+          <button class="btn btn-ghost" id="refreshBtn" title="Refresh state from Prolog">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Refresh</span>
+          </button>
+          <button class="btn btn-danger-soft" id="resetBtn" title="Reset to default Prolog state">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Overview -->
+        <section class="section" id="overview">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Live overview</p>
+              <h2 class="section-title">System at a glance</h2>
+              <p class="section-sub">Real-time values fetched from the SWI-Prolog knowledge base.</p>
+            </div>
+            <div class="section-header-actions">
+              <span class="last-action-badge">
+                <i class="fa-solid fa-circle-check"></i>
+                <span id="lastActionText">Loading...</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-door-open"></i></div>
+              <div class="stat-body">
+                <p class="stat-label">Total Rooms</p>
+                <p class="stat-value" id="statTotalRooms">-</p>
+                <p class="stat-meta">Managed by Prolog facts</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-lightbulb"></i></div>
+              <div class="stat-body">
+                <p class="stat-label">Lights ON</p>
+                <p class="stat-value" id="statLightsOn">-</p>
+                <p class="stat-meta">Currently active rooms</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-slate"><i class="fa-regular fa-lightbulb"></i></div>
+              <div class="stat-body">
+                <p class="stat-label">Lights OFF</p>
+                <p class="stat-value" id="statLightsOff">-</p>
+                <p class="stat-meta">Rooms with lights off</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-violet"><i class="fa-solid fa-sliders"></i></div>
+              <div class="stat-body">
+                <p class="stat-label">Average Brightness</p>
+                <p class="stat-value" id="statAvgBrightness">-</p>
+                <p class="stat-meta">Across all rooms (0-100%)</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-cyan"><i class="fa-solid fa-moon"></i></div>
+              <div class="stat-body">
+                <p class="stat-label">Operating Mode</p>
+                <p class="stat-value stat-value-sm" id="statMode">-</p>
+                <p class="stat-meta" id="statSmartMode">Smart mode: -</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon stat-icon-green"><i class="fa-solid fa-leaf"></i></div>
+              <div class="stat-body">
+                <p class="stat-label">Energy Saving</p>
+                <p class="stat-value stat-value-sm" id="statEnergy">-</p>
+                <p class="stat-meta">Rule-based Prolog logic</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Global Controls + Room Controls -->
+        <section class="section" id="rooms">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Room & global control</p>
+              <h2 class="section-title">Control every room</h2>
+              <p class="section-sub">Every action is sent to Prolog and the UI updates from the real system state.</p>
+            </div>
+          </div>
+
+          <div class="global-controls-bar panel">
+            <div class="global-controls-left">
+              <div class="panel-icon"><i class="fa-solid fa-toggle-on"></i></div>
+              <div>
+                <h3 class="panel-title">Global Controls</h3>
+                <p class="panel-sub">Apply commands to all rooms through Prolog predicates.</p>
+              </div>
+            </div>
+            <div class="global-controls-actions">
+              <button class="btn btn-primary" id="allOnBtn"><i class="fa-solid fa-power-off"></i>Turn All ON</button>
+              <button class="btn btn-secondary" id="allOffBtn"><i class="fa-regular fa-circle"></i>Turn All OFF</button>
+              <button class="btn btn-ghost" id="applyAutoBtnTop"><i class="fa-solid fa-wand-magic-sparkles"></i>Auto (Prolog)</button>
+              <button class="btn btn-ghost" id="applyEnergyBtnTop"><i class="fa-solid fa-leaf"></i>Energy Save</button>
+            </div>
+          </div>
+
+          <div class="rooms-grid" id="roomsGrid">
+            <!-- Room cards rendered by JS -->
+          </div>
+        </section>
+
+        <!-- Automation + Energy + Planning -->
+        <section class="section" id="automation">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Intelligent automation</p>
+              <h2 class="section-title">Automation & environment</h2>
+              <p class="section-sub">Motion, occupancy, day/night mode, and smart modes are evaluated by Prolog rules.</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-icon panel-icon-cyan"><i class="fa-solid fa-satellite-dish"></i></div>
+                <div>
+                  <h3 class="panel-title">Automation Control</h3>
+                  <p class="panel-sub">Configure facts, then let Prolog decide the lighting.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">Day / Night Mode</span>
+                  <div class="segmented" id="timeModeSegmented">
+                    <button class="segmented-btn" data-time-mode="day"><i class="fa-solid fa-sun"></i>Day</button>
+                    <button class="segmented-btn" data-time-mode="night"><i class="fa-solid fa-moon"></i>Night</button>
+                  </div>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Smart Mode (Prolog profile)</span>
+                  <div class="select-wrap">
+                    <select id="smartModeSelect" class="select">
+                      <option value="none">None</option>
+                      <option value="study">Study Mode</option>
+                      <option value="sleep">Sleep Mode</option>
+                      <option value="relax">Relax Mode</option>
+                      <option value="away">Away Mode</option>
+                    </select>
+                  </div>
+                </label>
+              </div>
+
+              <div class="panel-actions">
+                <button class="btn btn-primary" id="applyModeBtn"><i class="fa-solid fa-wand-magic-sparkles"></i>Apply Smart Mode</button>
+                <button class="btn btn-secondary" id="applyAutoBtn"><i class="fa-solid fa-person-walking"></i>Apply Automatic Lighting</button>
+              </div>
+
+              <div class="info-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <p><strong>How it works:</strong> Motion/occupancy are stored as Prolog facts. "Automatic Lighting" calls <code>apply_automatic_lighting/0</code>, which applies rule-based decisions per room.</p>
+              </div>
+            </div>
+
+            <div class="panel" id="energy">
+              <div class="panel-header">
+                <div class="panel-icon panel-icon-green"><i class="fa-solid fa-leaf"></i></div>
+                <div>
+                  <h3 class="panel-title">Energy Saving</h3>
+                  <p class="panel-sub">Estimated usage computed from current Prolog state.</p>
+                </div>
+              </div>
+
+              <div class="energy-cards">
+                <div class="energy-metric">
+                  <p class="energy-metric-label">Energy-saving rules</p>
+                  <p class="energy-metric-value" id="energyRuleStatus">Active (rule-based)</p>
+                  <p class="energy-metric-note">Turns off empty/no-motion rooms; caps active rooms at night.</p>
+                </div>
+                <div class="energy-metric">
+                  <p class="energy-metric-label">Active lights</p>
+                  <p class="energy-metric-value" id="energyActiveLights">-</p>
+                  <p class="energy-metric-note">Number of rooms currently ON.</p>
+                </div>
+              </div>
+
+              <div class="energy-bar-block">
+                <div class="energy-bar-head">
+                  <span>Estimated energy usage</span>
+                  <strong id="energyPercentText">0%</strong>
+                </div>
+                <div class="energy-bar-track">
+                  <div class="energy-bar-fill" id="energyBarFill" style="width:0%"></div>
+                </div>
+                <div class="energy-bar-foot">
+                  <span id="energyUnitsText">0 / 400 units</span>
+                  <span class="muted">Estimate</span>
+                </div>
+              </div>
+
+              <div class="panel-actions">
+                <button class="btn btn-primary" id="applyEnergyBtn"><i class="fa-solid fa-leaf"></i>Apply Energy-Saving Rules</button>
+              </div>
+              <p class="disclaimer"><i class="fa-solid fa-triangle-exclamation"></i> Energy value is an <strong>estimate</strong> based on brightness sum (not a real power meter).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Planning -->
+        <section class="section" id="planning">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Prolog planning</p>
+              <h2 class="section-title">Smart planning (solve/3)</h2>
+              <p class="section-sub">Generate action plans from current state to a goal using the project's planning predicates.</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid planning-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-icon panel-icon-violet"><i class="fa-solid fa-bullseye"></i></div>
+                <div>
+                  <h3 class="panel-title">Plan generator</h3>
+                  <p class="panel-sub">Uses <code>solve/2</code>, <code>plan_from_current/1</code>, and <code>solve_for_goal/3</code>.</p>
+                </div>
+              </div>
+
+              <div class="planning-state-box">
+                <div class="planning-state-row">
+                  <span class="planning-state-label">Current state (Prolog)</span>
+                  <code id="planCurrentState">-</code>
+                </div>
+                <div class="planning-state-row">
+                  <span class="planning-state-label">Default goal (project)</span>
+                  <code id="planDefaultGoal">-</code>
+                </div>
+              </div>
+
+              <div class="panel-actions wrap">
+                <button class="btn btn-primary" id="planDefaultBtn"><i class="fa-solid fa-route"></i>Generate Default Plan</button>
+                <button class="btn btn-secondary" id="planApplyBtn"><i class="fa-solid fa-play"></i>Generate & Apply Plan</button>
+              </div>
+
+              <hr class="divider" />
+
+              <h4 class="subsection-title">Custom goal</h4>
+              <p class="panel-sub mb-12">Choose a target ON/OFF state for each room and ask Prolog to generate a plan.</p>
+              <div class="custom-goal-grid" id="customGoalGrid">
+                <!-- Filled by JS -->
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-ghost" id="planCustomBtn"><i class="fa-solid fa-compass"></i>Generate Custom Plan</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-icon panel-icon-amber"><i class="fa-solid fa-list-check"></i></div>
+                <div>
+                  <h3 class="panel-title">Plan result</h3>
+                  <p class="panel-sub">Actual planner output returned by SWI-Prolog.</p>
+                </div>
+              </div>
+
+              <div class="plan-result-meta">
+                <span class="chip chip-muted"><i class="fa-solid fa-brain"></i> Source: Prolog planner</span>
+                <span class="chip chip-muted" id="planStatusChip">No plan yet</span>
+              </div>
+
+              <pre class="plan-output" id="planOutput">No plan generated yet.</pre>
+
+              <div class="plan-steps" id="planSteps">
+                <!-- steps rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Activity Log -->
+        <section class="section" id="activity">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Traceability</p>
+              <h2 class="section-title">Activity log</h2>
+              <p class="section-sub">Recent actions recorded by the Prolog backend.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header panel-header-row">
+              <div class="panel-header-left">
+                <div class="panel-icon panel-icon-slate"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div>
+                  <h3 class="panel-title">Recent system actions</h3>
+                  <p class="panel-sub">Includes manual controls, automation, mode changes, and planning actions.</p>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="refreshLogBtn"><i class="fa-solid fa-rotate"></i>Refresh</button>
+            </div>
+            <div class="activity-list" id="activityList">
+              <!-- JS -->
+            </div>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <p><strong>LumaHome</strong> &mdash; Smart Home Lighting Control System powered by <strong>SWI-Prolog</strong>.</p>
+          <p class="footer-muted">Frontend (HTML/CSS/JS) communicates with Prolog via HTTP JSON API. Prolog remains the decision engine.</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Loading overlay (small) -->
+  <div class="loading-bar" id="loadingBar"><div class="loading-bar-inner"></div></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
